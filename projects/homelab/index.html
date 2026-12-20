@@ -59,7 +59,7 @@
 
 <h2>The apps</h2>
 <ul>
-<li><b>Kitchen assistant.</b> Pantry inventory, barcode scanning and voice input, meal suggestions from current stock, and nutrition tracking against food databases. The model reads free text into foods and quantities; the nutrition maths is done in code.</li>
+<li><b>Kitchen assistant.</b> Pantry inventory, barcode scanning and voice input, meal suggestions from current stock, and nutrition tracking against food databases. The model reads free text into foods and quantities, while the nutrition maths is done in code.</li>
 <li><b>Dutch tutor.</b> A spoken-conversation partner that corrects and explains my sentences, with spaced repetition over my own mistakes. Speech is handled on-device by local models (speech-to-text and text-to-speech), and the conversation runs on a local LLM.</li>
 <li><b>Deals recommender.</b> Collects local offers and ranks them against my learned taste using <b>text embeddings</b> from the local model, rather than asking the model to choose.</li>
 <li><b>Job-search agent.</b> Crawls job sources on a daily schedule and scores each listing against <b>my own requirements</b>, requirement by requirement. The model judges whether each requirement is met, and the final score is computed in code rather than by the model.</li>
@@ -67,16 +67,16 @@
 </ul>
 
 <h2>Running the models</h2>
-<p>The default engine is a shared <b>Ollama</b> server holding one model at a time (Llama 3.1, 8B). Anywhere code reads the answer, the model is asked for <b>structured JSON against a schema</b>, so its output can be parsed and validated rather than scraped from prose. An app can be pointed at a stronger <b>hosted model</b> (Claude or Gemini) for tasks where the local model is not good enough; those calls run under a monthly budget and fall back to the local model when it is exhausted, with the cost of each task logged.</p>
+<p>The default engine is a shared <b>Ollama</b> server holding one model at a time (Llama 3.1, 8B). Anywhere code reads the answer, the model is asked for <b>structured JSON against a schema</b>, so its output can be parsed and validated rather than scraped from prose. An app can be pointed at a stronger <b>hosted model</b> (Claude or Gemini) for tasks where the local model is not good enough. Those calls run under a monthly budget and fall back to the local model when it is exhausted, with the cost of each task logged.</p>
 <p>The principle I keep to across every app is that the <b>language model is for language</b>: understanding text, classifying it and extracting fields. Everything that can be computed (sums, dates, nutrition, scores, predictions) is done in ordinary code, which is testable and cannot hallucinate. It makes the apps more reliable and their output explainable.</p>
 
 <h2>How it is deployed</h2>
 <pre>git push -> CI (Gitea Actions) -> Docker build -> deploy -> health check</pre>
 <ul>
-<li><b>GitOps.</b> A push to an app's <code>main</code> branch triggers a pipeline that builds the image, deploys the new container and checks its health; a failed health check is visible on the commit. Nothing is deployed by hand.</li>
+<li><b>GitOps.</b> A push to an app's <code>main</code> branch triggers a pipeline that builds the image, deploys the new container and checks its health. A failed health check is visible on the commit. Nothing is deployed by hand.</li>
 <li><b>Separation of code and operation.</b> How each app runs (its port, environment, mounts and network) lives in a separate Docker Compose definition, not in the app's own repository, so a change to application code can never alter its privileges or storage.</li>
-<li><b>Routing and access.</b> A reverse proxy is configured from container labels and reloaded without downtime; a single sign-on (SSO) layer sits in front of everything and passes each app a trusted user identity, so every app keeps per-user data without implementing its own login.</li>
-<li><b>State and secrets.</b> Each app keeps its data in a volume that persists across deploys; secrets live in environment files on the host and are never committed. Scheduled jobs run on a timer, and health is watched with push notifications when something goes down.</li>
+<li><b>Routing and access.</b> A reverse proxy is configured from container labels and reloaded without downtime. A single sign-on (SSO) layer sits in front of everything and passes each app a trusted user identity, so every app keeps per-user data without implementing its own login.</li>
+<li><b>State and secrets.</b> Each app keeps its data in a volume that persists across deploys. Secrets live in environment files on the host and are never committed. Scheduled jobs run on a timer, and health is watched with push notifications when something goes down.</li>
 </ul>
 
 <h2>What it teaches</h2>
